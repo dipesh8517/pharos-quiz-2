@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pharos Network — Neon Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#05060a;
+    --bg2:#0b1020;
+    --card:#0f1724;
+    --neon1:#7C4DFF;
+    --neon2:#00E6A8;
+    --accent:#FF7A59;
+    --glass: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background: radial-gradient(1200px 600px at 10% 20%, rgba(124,77,255,0.08), transparent 8%),
+                radial-gradient(1000px 500px at 90% 80%, rgba(0,230,168,0.06), transparent 8%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:980px;
+    border-radius:18px;
+    padding:28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 10px 40px rgba(2,6,23,0.6), 0 2px 0 rgba(255,255,255,0.02) inset;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* top header */
+  .head{
+    display:flex;gap:16px;align-items:center;margin-bottom:18px;
+  }
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background: linear-gradient(135deg,var(--neon1), #5AA5FF);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: 0 6px 18px rgba(124,77,255,0.16), 0 0 30px rgba(90,165,255,0.06);
+    flex-shrink:0;
+  }
+  .logo svg{filter: drop-shadow(0 6px 14px rgba(124,77,255,0.12));}
+  .title{
+    display:flex;flex-direction:column;
+  }
+  .title h1{font-size:20px;margin:0;color:#fff;letter-spacing:0.2px}
+  .title p{margin:2px 0 0;font-size:13px;color:rgba(230,238,248,0.7)}
+
+  /* layout */
+  .content{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start}
+  @media(max-width:920px){ .content{grid-template-columns:1fr; } .side{order:2} }
+
+  /* left quiz card */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:20px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  }
+
+  .questionBox{
+    display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;
+  }
+  .qIcon{
+    min-width:56px;height:56px;border-radius:10px;
+    background: linear-gradient(135deg,var(--neon2), #00D4FF);
+    display:flex;align-items:center;justify-content:center;color:#02121a;
+    font-weight:700;font-size:20px;box-shadow:0 10px 30px rgba(0,230,168,0.08);
+  }
+
+  .questionText{
+    flex:1;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);
+    min-height:64px;position:relative;overflow:hidden;
+  }
+  .typing{ font-size:18px; color:#eaf6ff; line-height:1.4; white-space:pre-wrap; }
+
+  /* options */
+  .options{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+  .opt{
+    display:flex;align-items:center;gap:12px;padding:14px;border-radius:10px;
+    background:var(--glass);cursor:pointer;border:1px solid transparent;transition:all .22s;
+    user-select:none;
+  }
+  .opt:hover{ transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+  .opt .lbl{flex:1}
+  .bullet{
+    width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background: linear-gradient(135deg,#222a3a,#0b1220); color: #9fb6ff; font-weight:700;
+    border:1px solid rgba(255,255,255,0.03);
+    transition:all .18s;
+    flex-shrink:0;
+  }
+
+  /* selected black */
+  .opt.selected{ background:#000; color:#fff; }
+  .opt.selected .bullet{ background:#000; color:#fff; border-color:rgba(255,255,255,0.06) }
+
+  /* after submit states */
+  .opt.correct{ background:linear-gradient(90deg, rgba(0,200,120,0.16), rgba(0,200,120,0.08)); border:1px solid rgba(0,200,120,0.25); }
+  .opt.wrong{ background:linear-gradient(90deg, rgba(255,80,80,0.12), rgba(255,80,80,0.06)); border:1px solid rgba(255,80,80,0.18); opacity:0.95; }
+
+  /* buttons */
+  .controls{display:flex;gap:12px;align-items:center;margin-top:16px}
+  .btn{
+    padding:12px 18px;border-radius:12px;border:none;cursor:pointer;font-weight:600;
+    background:linear-gradient(90deg,var(--accent), #FF5A9E);
+    color:#041018; box-shadow: 0 10px 30px rgba(255,122,89,0.12);
+  }
+  .btn.secondary{
+    background:transparent;color: #cfe9ff;border:1px solid rgba(255,255,255,0.04);
+    box-shadow:none;font-weight:600;
+  }
+
+  /* right side panel */
+  .side{ position:relative; }
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+  }
+  .progress{
+    height:12px;background:rgba(255,255,255,0.03);border-radius:10px;overflow:hidden;margin:6px 0 14px;
+  }
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--neon1),var(--neon2));width:0%}
+  .score{
+    display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-top:10px;
+  }
+
+  /* explanation */
+  .explain{ margin-top:12px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.25);font-size:13px;color:#d6eef2;display:none }
+
+  /* result screen */
+  .resultScreen{
+    text-align:center;padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+  .bigScore{ font-size:44px;font-weight:800;color:#fff; margin:12px 0; letter-spacing:1px; text-shadow: 0 6px 30px rgba(124,77,255,0.12); }
+
+  /* small responsive tweaks */
+  @media(max-width:640px){
+    .content{grid-template-columns:1fr}
+    .questionText{min-height:80px}
+    .bigScore{font-size:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo" aria-hidden="true">
+      <!-- small rocket icon -->
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2c0 0 3 0 6 3s3 6 3 6-3 0-6 3-6 6-6 6-3-6 0-9 3-6 3-9z" fill="#fff" opacity="0.06"/>
+        <path d="M7 17c-1.5 0-4 2-4 2s2 0 4-1 2-3 2-3-1 0-2 2z" fill="#fff" opacity="0.06"/>
+      </svg>
+    </div>
+    <div class="title">
+      <h1>Pharos Network — Quiz</h1>
+      <p>Test your knowledge • RWA • DeFi • EVM L1</p>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- LEFT: quiz -->
+    <div class="card">
+      <div class="questionBox">
+        <div class="qIcon">Q</div>
+        <div class="questionText">
+          <div id="typing" class="typing"></div>
+        </div>
+      </div>
+
+      <div class="options" id="options"></div>
+
+      <div class="controls">
+        <button class="btn secondary" id="prevBtn">Prev</button>
+        <button class="btn" id="nextBtn">Next</button>
+        <div style="flex:1"></div>
+        <div style="font-size:13px;color:rgba(230,238,248,0.7)">Questions: <span id="qIndex">1</span>/<span id="qTotal">10</span></div>
+      </div>
+
+      <div class="explain" id="explain"></div>
+    </div>
+
+    <!-- RIGHT: side info -->
+    <div class="side">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;color:rgba(230,238,248,0.7)">Progress</div>
+            <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:rgba(230,238,248,0.7)">Score</div>
+            <div class="score"><span id="scoreVal">0</span>/<span id="totalQ">10</span></div>
+          </div>
+        </div>
+
+        <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0" />
+
+        <div style="font-size:13px;color:rgba(230,238,248,0.7);margin-bottom:8px">Quick Q&A (Ref)</div>
+        <div style="display:grid;gap:8px">
+          <div style="font-size:13px;padding:10px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)">
+            <strong>What is Pharos?</strong><br><span style="color:#bfeedd">High-performance EVM L1 connecting RWA, TradFi & DeFi.</span>
+          </div>
+          <div style="font-size:13px;padding:10px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)">
+            <strong>TPS</strong><br><span style="color:#bfeedd">50,000 TPS (sub-second finality)</span>
+          </div>
+          <div style="font-size:13px;padding:10px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)">
+            <strong>Community</strong><br><span style="color:#bfeedd">pharosnetwork.xyz / Discord</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="panel" style="margin-top:14px">
+        <div style="font-size:13px;color:rgba(230,238,248,0.8);margin-bottom:8px">How to use</div>
+        <ol style="font-size:13px;color:rgba(230,238,248,0.7);margin:0;padding-left:18px">
+          <li>Choose an option (it turns black)</li>
+          <li>Click Next to submit and go to next</li>
+          <li>At end, see total score & correct answers</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- result overlay (hidden) -->
+  <div id="resultOverlay" style="display:none;position:absolute;inset:0;background:linear-gradient(180deg, rgba(2,6,23,0.7), rgba(2,6,23,0.85));backdrop-filter: blur(6px);align-items:center;justify-content:center;padding:28px">
+    <div class="resultScreen" id="resultBox" style="max-width:700px;margin:auto">
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17 5.5 20l2-7L2 9h7l3-7z" fill="#FFD166"/></svg>
+        <div style="text-align:left"><div style="font-size:14px;color:#bfeedd">Quiz Completed</div><div class="bigScore" id="finalScore">0 / 10</div></div>
+      </div>
+      <div id="resultDetails" style="margin-top:12px;text-align:left"></div>
+      <div style="margin-top:18px"><button class="btn" id="restartBtn">Retry Quiz</button></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- confetti lib -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+/* Quiz content (10 questions) */
+const quiz = [
+  {
+    q: "फारोस नेटवर्क क्या है?",
+    opts:["एक सेंट्रलाइज्ड पेमेंट गेटवे","एक EVM-संगत लेयर 1 ब्लॉकचेन","एक NFT मार्केटप्लेस","एक सोशल मीडिया प्लेटफॉर्म"],
+    correct:1,
+    explain:"फारोस नेटवर्क एक हाई-परफॉर्मेंस L1 ब्लॉकचेन है, जो RWA, TradFi, और DeFi को जोड़ता है।"
+  },
+  {
+    q: "फारोस नेटवर्क की अधिकतम ट्रांजेक्शन स्पीड क्या है?",
+    opts:["1,000 TPS","10,000 TPS","50,000 TPS","100,000 TPS"],
+    correct:2,
+    explain:"फारोस 50,000 ट्रांजेक्शंस प्रति सेकंड तक सपोर्ट करता है, सब-सेकंड फाइनैलिटी के साथ।"
+  },
+  {
+    q: "फारोस नेटवर्क का मॉड्यूलर आर्किटेक्चर कितने लेयर्स में है?",
+    opts:["एक","दो","तीन","चार"],
+    correct:2,
+    explain:"L1-Base (डेटा), L1-Core (ग्लोबल), L1-Extension (HFT, ZKML, AI)।"
+  },
+  {
+    q: "फारोस नेटवर्क का टेस्टनेट क्या ऑफर करता है?",
+    opts:["NFT मिंटिंग और DID रजिस्ट्रेशन","फ्री क्रिप्टो ट्रेडिंग कोर्स","सेंट्रलाइज्ड स्टोरेज सॉल्यूशन","केवल गेमिंग dApps"],
+    correct:0,
+    explain:"टेस्टनेट पर डेवलपर्स RWA टोकनाइजेशन, DeFi ऐप्स, NFT मिंटिंग और DID रजिस्ट्रेशन टेस्ट कर सकते हैं।"
+  },
+  {
+    q: "फारोस नेटवर्क ने हाल ही में कितनी फंडिंग रेज़ की?",
+    opts:["$2 मिलियन","$8 मिलियन","$20 मिलियन","$50 मिलियन"],
+    correct:1,
+    explain:"फारोस ने $8M सीड फंडिंग रेज़ की।"
+  },
+  {
+    q: "फारोस नेटवर्क का हाल का पार्टनरशिप किसके साथ हुआ?",
+    opts:["Google Cloud","QuackAI","Amazon AWS","Microsoft Azure"],
+    correct:1,
+    explain:"Pharos ने QuackAI के साथ वेब3 गवर्नेंस पार्टनरशिप की है।"
+  },
+  {
+    q: "फारोस नेटवर्क की RWA रिसर्च के अनुसार मार्केट साइज़ क्या है?",
+    opts:["$5 बिलियन","$10 बिलियन","$28 बिलियन","$50 बिलियन"],
+    correct:2,
+    explain:"Pharos की रिसर्च में RWA मार्केट को $28B+ माना गया है।"
+  },
+  {
+    q: "कम्युनिटी में शामिल होने का सबसे आसान तरीका क्या है?",
+    opts:["टेस्टनेट पर dApp बिल्ड करना","कम्युनिटी हब या Discord जॉइन करना","मेननेट लॉन्च का इंतज़ार करना","स्टॉक मार्केट में इनवेस्ट करना"],
+    correct:1,
+    explain:"pharosnetwork.xyz/community और Discord सबसे आसान entry points हैं।"
+  },
+  {
+    q: "डेवलपर्स के लिए मुख्य इंसेंटिव क्या हैं?",
+    opts:["फ्री सॉफ्टवेयर लाइसेंस","$20M इकोसिस्टम ग्रांट्स","फ्री क्लाउड स्टोरेज","केवल NFT रिवॉर्ड्स"],
+    correct:1,
+    explain:"Pharos $20M ecosystem grants और $300K prize pools offer करता है।"
+  },
+  {
+    q: "Pharos का हाल का इवेंट कहाँ हुआ?",
+    opts:["न्यूयॉर्क","सिंगापुर","दुबई","लंदन"],
+    correct:1,
+    explain:"Pharos ने Token2049 सिंगापुर में RWA और PayFi sessions किए।"
+  }
+];
+
+let idx = 0;
+let score = 0;
+const total = quiz.length;
+const typingEl = document.getElementById('typing');
+const optionsEl = document.getElementById('options');
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+const progBar = document.getElementById('progBar');
+const scoreVal = document.getElementById('scoreVal');
+const explainEl = document.getElementById('explain');
+const nextBtn = document.getElementById('nextBtn');
+const prevBtn = document.getElementById('prevBtn');
+
+qTotal.textContent = total;
+document.getElementById('totalQ').textContent = total;
+
+/* typing animation */
+function typeText(text, cb){
+  typingEl.textContent = "";
+  let i=0;
+  const speed = 18;
+  const t = setInterval(()=> {
+    typingEl.textContent += text.charAt(i);
+    i++;
+    if(i>=text.length){ clearInterval(t); if(cb) cb(); }
+  }, speed);
+}
+
+/* render options */
+let selected = null;
+function renderQuestion(){
+  const item = quiz[idx];
+  qIndex.textContent = idx+1;
+  progBar.style.width = `${((idx)/total)*100}%`;
+  explainEl.style.display = 'none';
+  explainEl.textContent = '';
+  selected = null;
+
+  typeText(item.q, ()=> {
+    // build options
+    optionsEl.innerHTML = '';
+    item.opts.forEach((opt,i)=>{
+      const el = document.createElement('div');
+      el.className = 'opt';
+      el.setAttribute('data-i',i);
+      el.innerHTML = `<div class="bullet">${String.fromCharCode(65+i)}</div><div class="lbl">${opt}</div>`;
+      el.addEventListener('click', ()=> selectOption(el,i));
+      optionsEl.appendChild(el);
+      // stagger reveal
+      setTimeout(()=> el.style.opacity=1, 120*i);
+    });
+  });
+}
+
+/* selection behavior */
+function selectOption(el,i){
+  // deselect others
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  selected = i;
+}
+
+/* next / prev */
+nextBtn.addEventListener('click', ()=> {
+  if(selected === null){
+    alert('Please select an option first!');
+    return;
+  }
+  // evaluate current
+  const correctIndex = quiz[idx].correct;
+  const opts = document.querySelectorAll('.opt');
+  if(selected === correctIndex){
+    opts[selected].classList.add('correct');
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correctIndex].classList.add('correct');
+  }
+  // show explanation
+  explainEl.textContent = quiz[idx].explain;
+  explainEl.style.display = 'block';
+  // update score/progress
+  scoreVal.textContent = score;
+  progBar.style.width = `${((idx+1)/total)*100}%`;
+
+  // move to next after small delay or allow immediate
+  nextBtn.disabled = true;
+  prevBtn.disabled = true;
+  setTimeout(()=> {
+    nextBtn.disabled = false;
+    prevBtn.disabled = false;
+    idx++;
+    if(idx < total){
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  }, 900);
+});
+
+prevBtn.addEventListener('click', ()=> {
+  if(idx > 0){
+    idx--;
+    renderQuestion();
+  }
+});
+
+/* show results */
+function showResults(){
+  const overlay = document.getElementById('resultOverlay');
+  const finalScore = document.getElementById('finalScore');
+  const details = document.getElementById('resultDetails');
+  overlay.style.display = 'flex';
+  finalScore.textContent = `${score} / ${total}`;
+  let html = '<ol style="padding-left:18px;">';
+  quiz.forEach((q,i)=>{
+    const correct = q.opts[q.correct];
+    html += `<li style="margin:8px 0"><strong style="color:#cfe9ff">${q.q}</strong><div style="margin-top:6px;color:#dfffe6">Correct: <span style="color:#7ffdcb">${correct}</span></div><div style="margin-top:6px;color:#bfe9ff;font-size:13px">${q.explain}</div></li>`;
+  });
+  html += '</ol>';
+  details.innerHTML = html;
+
+  // confetti for perfect or high score
+  if(score === total){
+    confetti({
+      particleCount: 180,
+      spread: 80,
+      origin: { y: 0.4 }
+    });
+  }
+}
+
+/* restart */
+document.getElementById('restartBtn').addEventListener('click', ()=> {
+  idx = 0; score = 0;
+  document.getElementById('resultOverlay').style.display = 'none';
+  scoreVal.textContent = score;
+  renderQuestion();
+});
+
+/* initial */
+renderQuestion();
+</script>
+</body>
+</html>
